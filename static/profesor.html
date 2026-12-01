@@ -14160,6 +14160,9 @@
                                     t: r.t || 0,
                                     fecha: r.fecha || '',
                                     metodo: r.metodo || '',
+                                    dia: r.dia || null,
+                                    semana: r.semana || null,
+                                    bloque: r.bloque || '',
                                     codigo: cod,
                                     // reps: puede ser numero (reps de esa serie puntual)
                                     // o texto libre (ej. "3x10") segun de donde vino.
@@ -14465,7 +14468,8 @@
                 const repsNum = _pfRepsNumero(r.reps);
                 const tSeg = _pfTiempoRegistro(r);
                 const letra = tSeg !== null ? _pfEtiquetaUnidad(r.metodo).charAt(0).toUpperCase() : 'S';
-                return letra + (i + 1) + ' <b>' + r.v + 'kg</b>' + (repsNum !== null ? ' × ' + repsNum : '') + (tSeg !== null ? ' · ⏱ ' + _pfFmtTiempo(tSeg) : '');
+                const _ctxTxt = [r.semana ? 'Sem ' + r.semana : '', r.dia ? 'Día ' + r.dia : '', r.metodo || ''].filter(Boolean).join(' · ');
+                return letra + (i + 1) + ' <b>' + r.v + 'kg</b>' + (repsNum !== null ? ' × ' + repsNum : '') + (tSeg !== null ? ' · ⏱ ' + _pfFmtTiempo(tSeg) : '') + (_ctxTxt ? ' <span class="text-textoSuave text-[10px]">(' + _ctxTxt + ')</span>' : '');
             }).join(' &nbsp;·&nbsp; ');
 
             const pesos = registrosDia.map(r => r.v);
@@ -16634,7 +16638,9 @@
                 tiempo: tiempoDelPesoMax,
                 series: seriesDia,
                 volumen: volumenCompleto ? Math.round(volumenDia) : null,
-                cantidadRegistros: dia.items.length
+                cantidadRegistros: dia.items.length,
+                semana: (dia.items.find(x => x.semana) || {}).semana || null,
+                diaRutina: (dia.items.find(x => x.dia) || {}).dia || null
             };
         });
     }
@@ -16796,6 +16802,7 @@
                                 const partes = [];
                                 if (d.tiempo) partes.push('Tiempo: ' + _pfFmtTiempo(d.tiempo) + (d.series > 1 ? ' × ' + d.series + ' ' + _pfEtiquetaUnidad(d.metodo) : ''));
                                 if (d.reps) partes.push(d.reps + ' reps' + (d.series > 1 ? ' × ' + d.series + ' ' + _pfEtiquetaUnidad(d.metodo) : ''));
+                                if (d.semana || d.diaRutina) partes.push([d.semana ? 'Semana ' + d.semana : '', d.diaRutina ? 'Día ' + d.diaRutina : ''].filter(Boolean).join(' · '));
                                 if (d.metodo) partes.push('Metodo: ' + d.metodo);
                                 return partes;
                             }
